@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="hi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pauri To Kotdwar — वो सफ़र...</title>
+  <meta name="description"
+    content="A nostalgic Indian street music experience centered around an original cinematic illustration." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Rozha+One&family=Yatra+One&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* RESET & BASE */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0d0805;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #f5e6d2;
+    }
+
+    /* STATIC BACKGROUND ARTWORK CONTAINER */
+    .artwork-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      background-image: url('background-image.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* CINEMATIC OVERLAY & GRAIN - STRICTLY STATIC */
+    .artwork-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(13, 8, 5, 0.05) 0%, rgba(13, 8, 5, 0.45) 80%, rgba(13, 8, 5, 0.75) 100%),
+        linear-gradient(to bottom, rgba(13, 8, 5, 0.5) 0%, transparent 20%, transparent 75%, rgba(13, 8, 5, 0.85) 100%);
+      pointer-events: none;
+    }
+
+    /* MAIN APP LAYOUT (10% UI / 90% ARTWORK) */
+    .app-interface {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 2rem;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .top-left-time {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(245, 230, 210, 0.85);
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .top-center-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(18, 12, 9, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(230, 190, 120, 0.18);
+      font-size: 0.78rem;
+      color: rgba(245, 230, 210, 0.9);
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-pill {
+      background: rgba(18, 12, 9, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(245, 230, 210, 0.9);
+      border: 1px solid rgba(230, 190, 120, 0.18);
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-pill:hover {
+      background: rgba(230, 190, 120, 0.18);
+      color: #fce8c3;
+      border-color: rgba(230, 190, 120, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:active {
+      transform: translateY(0);
+    }
+
+    /* CENTER HINDI POSTER TYPOGRAPHY */
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-top: -3rem;
+      pointer-events: none;
+    }
+
+    .main-title {
+      font-family: 'Yatra One', 'Rozha One', serif;
+      font-size: clamp(2.5rem, 6vw, 4.8rem);
+      font-weight: 400;
+      color: #fce8c3;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85),
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 40px rgba(226, 177, 88, 0.15);
+      margin-bottom: 0.5rem;
+    }
+
+    .sub-title {
+      font-family: 'Rozha One', 'Yatra One', serif;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      color: rgba(245, 230, 210, 0.88);
+      letter-spacing: 0.04em;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9);
+      font-weight: 300;
+    }
+
+    /* BOTTOM MUSIC PLAYER */
+    .bottom-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .music-player {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(16, 11, 8, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(230, 190, 120, 0.22);
+      padding: 0.5rem 1.25rem 0.5rem 0.6rem;
+      border-radius: 9999px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6),
+        0 2px 10px rgba(0, 0, 0, 0.4);
+      width: min(100%, 460px);
+    }
+
+    .album-art-container {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(230, 190, 120, 0.3);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .album-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .album-art.playing {
+      animation: spinRecord 12s linear infinite;
+    }
+
+    @keyframes spinRecord {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .track-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f7e7ce;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 0.72rem;
+      color: rgba(247, 231, 206, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 3px;
+      background: rgba(245, 230, 210, 0.15);
+      border-radius: 9999px;
+      margin-top: 0.35rem;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e2b158, #fce8c3);
+      border-radius: 9999px;
+      transition: width 0.1s linear;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: rgba(245, 230, 210, 0.85);
+      cursor: pointer;
+      padding: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .control-btn:hover {
+      color: #fce8c3;
+      background: rgba(245, 230, 210, 0.1);
+    }
+
+    .control-btn.play-btn {
+      background: rgba(226, 177, 88, 0.2);
+      color: #fce8c3;
+      border: 1px solid rgba(226, 177, 88, 0.4);
+      width: 34px;
+      height: 34px;
+    }
+
+    .control-btn.play-btn:hover {
+      background: rgba(226, 177, 88, 0.35);
+      transform: scale(1.05);
+    }
+
+    /* MODAL POPUPS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 6, 4, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: rgba(20, 14, 10, 0.92);
+      border: 1px solid rgba(230, 190, 120, 0.25);
+      padding: 1.5rem;
+      border-radius: 16px;
+      width: min(90vw, 420px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #fce8c3;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: rgba(245, 230, 210, 0.6);
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: #fce8c3;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(10, 6, 4, 0.7);
+      border: 1px solid rgba(230, 190, 120, 0.2);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      color: #f5e6d2;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input-field:focus {
+      border-color: rgba(226, 177, 88, 0.6);
+      box-shadow: 0 0 10px rgba(226, 177, 88, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(226, 177, 88, 0.85), rgba(180, 130, 50, 0.85));
+      color: #0d0805;
+      font-weight: 600;
+      border: none;
+      padding: 0.65rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(240, 190, 100, 0.95), rgba(200, 145, 60, 0.95));
+    }
+
+    /* SONGS LIST POPUP MODAL */
+    .song-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .song-item:hover {
+      background: rgba(230, 190, 120, 0.12);
+    }
+
+    .song-item.active {
+      background: rgba(226, 177, 88, 0.2);
+      border: 1px solid rgba(226, 177, 88, 0.3);
+    }
+
+    .song-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .song-details {
+      flex: 1;
+    }
+
+    .song-name {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #f7e7ce;
+    }
+
+    .song-sub {
+      font-size: 0.7rem;
+      color: rgba(247, 231, 206, 0.6);
+    }
+
+    /* TRENDY CREDIT BADGE IN LAST CORNER */
+    .bottom-right-credit {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.5rem;
+      z-index: 50;
+      font-family: 'Caveat', cursive;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fce8c3;
+      background: rgba(18, 12, 9, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.35rem 0.95rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(230, 190, 120, 0.25);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      letter-spacing: 0.05em;
+      transition: all 0.25s ease;
+    }
+
+    .bottom-right-credit:hover {
+      background: rgba(230, 190, 120, 0.25);
+      color: #ffffff;
+      transform: scale(1.04);
+      border-color: rgba(230, 190, 120, 0.45);
+    }
+
+    /* YOUTUBE AUDIO ENGINE — visually hidden, audio-only */
+    #yt-player-container {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast-notice {
+      position: fixed;
+      top: 4.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(20, 14, 10, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(230, 190, 120, 0.3);
+      padding: 0.5rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      color: #fce8c3;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .song-tag {
+      font-size: 0.65rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(230, 190, 120, 0.2);
+      color: #f3d19e;
+      border: 1px solid rgba(230, 190, 120, 0.3);
+      margin-left: 0.4rem;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 640px) {
+      .app-interface {
+        padding: 1rem;
+      }
+
+      .top-right-controls {
+        gap: 0.3rem;
+      }
+
+      .btn-pill {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.72rem;
+      }
+
+      .btn-pill.hide-mobile {
+        display: none;
+      }
+
+      .hero-center {
+        margin-top: -1rem;
+      }
+
+      .music-player {
+        padding: 0.4rem 1rem 0.4rem 0.5rem;
+        gap: 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- STATIC ARTWORK BACKGROUND -->
+  <div class="artwork-viewport">
+    <div class="artwork-vignette"></div>
+  </div>
+
+  <!-- MINIMAL INTERFACE -->
+  <div class="app-interface">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-bar">
+      <div class="top-left-time" id="clock-display">
+      </div>
+
+      <nav class="top-right-controls">
+        <button class="btn-pill" id="btn-songs">10 Pahadi Songs</button>
+        <button class="btn-pill" id="btn-playlist-url">YouTube Playlist URL</button>
+      </nav>
+    </header>
+
+    <!-- CENTER HINDI NOSTALGIC TITLE -->
+    <main class="hero-center">
+      <p class="sub-title">वो सफ़र... जो मंज़िल से ज़्यादा याद रहा।</p>
+    </main>
+
+    <!-- BOTTOM FLOATING COMPACT PLAYER -->
+    <footer class="bottom-bar">
+      <div class="music-player">
+        <div class="album-art-container">
+          <img id="player-art"
+            src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=150&auto=format&fit=crop&q=80"
+            alt="Album Cover" class="album-art" referrerPolicy="no-referrer" />
+        </div>
+
+        <div class="track-info">
+          <div id="player-title" class="track-title">Loading Pahadi Playlist...</div>
+          <div id="player-artist" class="track-artist">Uttarakhand Folk Music</div>
+          <div class="progress-container" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="player-controls">
+          <button class="control-btn" id="btn-prev" title="Previous Song">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5"></line>
+            </svg>
+          </button>
+          <button class="control-btn play-btn" id="btn-play" title="Play/Pause">
+            <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+          <button class="control-btn" id="btn-next" title="Next Song">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 4 15 12 5 21 5 3"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- HIDDEN AUDIO ENGINE -->
+  <div id="yt-player-container"></div>
+
+  <!-- TRENDY CREDIT BADGE IN LAST CORNER -->
+  <div class="bottom-right-credit">Made by - Sujal</div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-notice" id="toast-notice">
+    <span id="toast-text">▶ Playing YouTube Playlist: <b>Pahadi Hits</b></span>
+  </div>
+
+  <!-- POPUP MODAL: YOUTUBE PLAYLIST URL -->
+  <div class="modal-overlay" id="modal-playlist-url">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Paste YouTube Playlist Link</div>
+        <button class="modal-close" id="close-playlist-url">&times;</button>
+      </div>
+      <input type="text" class="input-field" id="playlist-url-input"
+        value="https://youtube.com/playlist?list=PL9uZpkxIjqDNplOvS86QH4-J0VKfkI36P" />
+      <button class="btn-primary" id="btn-load-playlist">Load YouTube Playlist</button>
+    </div>
+  </div>
+
+  <!-- POPUP MODAL: 10 GARHWALI & KUMAONI SONGS LIST -->
+  <div class="modal-overlay" id="modal-songs">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Garhwali & Kumaoni Hits (Playlist Tracks)</div>
+        <button class="modal-close" id="close-songs">&times;</button>
+      </div>
+      <div id="songs-list-container"
+        style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 280px; overflow-y: auto;">
+        <!-- Song items populated via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE IFRAME PLAYER API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // ── REAL VIDEO IDs scraped from your playlist PL9uZpkxIjqDNplOvS86QH4-J0VKfkI36P ──────────────
+    // These are loaded directly via loadVideoById — no playlist-embed restrictions
+    const PahadiTracks = [
+        { videoId: 'om0QOM3wudk', title: 'Track 1', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/om0QOM3wudk/hqdefault.jpg' },
+        { videoId: 'vWKj_i_oG1k', title: 'Track 2', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/vWKj_i_oG1k/hqdefault.jpg' },
+        { videoId: 'CofL05QgSN8', title: 'Track 3', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/CofL05QgSN8/hqdefault.jpg' },
+        { videoId: '-s1Stb9vwe0', title: 'Track 4', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/-s1Stb9vwe0/hqdefault.jpg' },
+        { videoId: 'Rtd2VJbcq0U', title: 'Track 5', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/Rtd2VJbcq0U/hqdefault.jpg' },
+        { videoId: 'tu1XHyxGWYc', title: 'Track 6', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/tu1XHyxGWYc/hqdefault.jpg' },
+        { videoId: 'r5iafoc3rvY', title: 'Track 7', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/r5iafoc3rvY/hqdefault.jpg' },
+        { videoId: 'g9RqwFdJ3x4', title: 'Track 8', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/g9RqwFdJ3x4/hqdefault.jpg' },
+        { videoId: 'UXfnXCl7niw', title: 'Track 9', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/UXfnXCl7niw/hqdefault.jpg' },
+        { videoId: 'HIvbFgv0qsA', title: 'Track 10', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/HIvbFgv0qsA/hqdefault.jpg' },
+        { videoId: 'U56JwlnvWzw', title: 'Track 11', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/U56JwlnvWzw/hqdefault.jpg' },
+        { videoId: 'Ot5u6f4B96E', title: 'Track 12', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/Ot5u6f4B96E/hqdefault.jpg' },
+        { videoId: 'TphLYH_XIL0', title: 'Track 13', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/TphLYH_XIL0/hqdefault.jpg' },
+        { videoId: 'SuU5sgxOqPQ', title: 'Track 14', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/SuU5sgxOqPQ/hqdefault.jpg' },
+        { videoId: 'AzmlLZlzbLc', title: 'Track 15', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/AzmlLZlzbLc/hqdefault.jpg' },
+        { videoId: 'fKT6IWq8xHo', title: 'Track 16', artist: 'Playlist Track', type: 'Music', art: 'https://i.ytimg.com/vi/fKT6IWq8xHo/hqdefault.jpg' }
+    ];
+
+    let ytPlayer = null;
+    let currentIdx = 0;
+    let isPlaying = false;
+    let progressTimer = null;
+
+    // ── DOM refs ──────────────────────────────────────────────────────────────
+    const clockEl = document.getElementById('clock-display');
+    const playerArt = document.getElementById('player-art');
+    const playerTitle = document.getElementById('player-title');
+    const playerArtist = document.getElementById('player-artist');
+    const progressBar = document.getElementById('progress-bar');
+    const progressCont = document.getElementById('progress-container');
+    const btnPlay = document.getElementById('btn-play');
+    const playIcon = document.getElementById('play-icon');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const toastNotice = document.getElementById('toast-notice');
+    const toastText = document.getElementById('toast-text');
+    const modalPlaylistUrl = document.getElementById('modal-playlist-url');
+    const btnPlaylistUrl = document.getElementById('btn-playlist-url');
+    const closePlaylistUrl = document.getElementById('close-playlist-url');
+    const playlistUrlInput = document.getElementById('playlist-url-input');
+    const btnLoadPlaylist = document.getElementById('btn-load-playlist');
+    const modalSongs = document.getElementById('modal-songs');
+    const btnSongs = document.getElementById('btn-songs');
+    const closeSongs = document.getElementById('close-songs');
+    const songsList = document.getElementById('songs-list-container');
+
+    // ── Clock ─────────────────────────────────────────────────────────────────
+    (function tick() {
+      const now = new Date();
+      let h = now.getHours(), m = now.getMinutes().toString().padStart(2, '0');
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      clockEl.textContent = h + ':' + m + ' ' + ap;
+      setTimeout(tick, 1000);
+    })();
+
+    // ── Toast ─────────────────────────────────────────────────────────────────
+    function showToast(html) {
+      toastText.innerHTML = html;
+      toastNotice.classList.add('show');
+      setTimeout(() => toastNotice.classList.remove('show'), 4000);
+    }
+
+    // ── Songs list modal ──────────────────────────────────────────────────────
+    function renderSongsList() {
+      songsList.innerHTML = '';
+      PahadiTracks.forEach((t, i) => {
+        const div = document.createElement('div');
+        div.className = 'song-item' + (i === currentIdx ? ' active' : '');
+        div.innerHTML = `
+            <img src="${t.art}" class="song-thumb" alt="" referrerpolicy="no-referrer">
+            <div class="song-details">
+              <div class="song-name">${t.title} <span class="song-tag">${t.type}</span></div>
+              <div class="song-sub">${t.artist}</div>
+            </div>`;
+        div.addEventListener('click', () => { selectTrack(i); modalSongs.classList.remove('active'); });
+        songsList.appendChild(div);
+      });
+    }
+
+    // ── Update UI from what's actually playing ────────────────────────────────
+    function syncUI() {
+      const t = PahadiTracks[currentIdx];
+      if (!t) return;
+      // Try to get real title/author from YouTube
+      if (ytPlayer && ytPlayer.getVideoData) {
+        try {
+          const vd = ytPlayer.getVideoData();
+          if (vd && vd.title && vd.title.trim()) {
+            t.title = vd.title;
+            t.artist = vd.author || t.artist;
+          }
+        } catch (e) { }
+      }
+      playerTitle.textContent = t.title;
+      playerArtist.textContent = t.artist + ' — ' + t.type;
+      playerArt.src = t.art;
+    }
+
+    // ── Progress bar ──────────────────────────────────────────────────────────
+    function startProgress() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!ytPlayer) return;
+        try {
+          const cur = ytPlayer.getCurrentTime() || 0;
+          const dur = ytPlayer.getDuration() || 1;
+          progressBar.style.width = Math.min(100, (cur / dur) * 100) + '%';
+        } catch (e) { }
+      }, 500);
+    }
+    function stopProgress() { clearInterval(progressTimer); }
+
+    progressCont.addEventListener('click', e => {
+      if (!ytPlayer) return;
+      try {
+        const r = progressCont.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        ytPlayer.seekTo((ytPlayer.getDuration() || 0) * pct, true);
+        progressBar.style.width = (pct * 100) + '%';
+      } catch (e) { }
+    });
+
+    // ── Play / Pause helpers ──────────────────────────────────────────────────
+    const PAUSE_ICON = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+    const PLAY_ICON = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+
+    function setPlayingUI(playing) {
+      isPlaying = playing;
+      playIcon.innerHTML = playing ? PLAY_ICON : PAUSE_ICON;
+      playing ? playerArt.classList.add('playing') : playerArt.classList.remove('playing');
+    }
+
+    // ── YouTube IFrame API ────────────────────────────────────────────────────
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('yt-player-container', {
+        height: '180',
+        width: '320',
+        videoId: PahadiTracks[0].videoId,
+        playerVars: {
+          enablejsapi: 1,
+          origin: window.location.origin || 'http://localhost',
+          autoplay: 1,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          fs: 0
+        },
+        events: {
+          onReady: onReady,
+          onStateChange: onState,
+          onError: onError
+        }
+      });
+    };
+
+    function onReady(event) {
+      // Show song 1 info right away
+      syncUI();
+      renderSongsList();
+      playerTitle.textContent = PahadiTracks[0].title;
+      playerArtist.textContent = PahadiTracks[0].artist;
+      event.target.playVideo();
+    }
+
+    function onState(e) {
+      const S = YT.PlayerState;
+      if (e.data === S.PLAYING) {
+        setPlayingUI(true);
+        syncUI();
+        renderSongsList();
+        showToast('▶ Playing: <b>' + PahadiTracks[currentIdx].title + '</b>');
+        startProgress();
+      } else if (e.data === S.PAUSED) {
+        setPlayingUI(false);
+        stopProgress();
+      } else if (e.data === S.ENDED) {
+        nextTrack();
+      }
+    }
+
+    function onError(e) {
+      // 100 = video not found/private, 101/150 = embedding disabled
+      const msgs = { 2: 'Bad param', 5: 'HTML5 error', 100: 'Video unavailable', 101: 'Cannot embed', 150: 'Cannot embed' };
+      showToast('⚠️ ' + (msgs[e.data] || 'Playback error') + ' — skipping track...');
+      console.warn('YT error', e.data);
+      setTimeout(nextTrack, 1000);
+    }
+
+    // ── Controls ──────────────────────────────────────────────────────────────
+    function selectTrack(idx) {
+      currentIdx = ((idx % PahadiTracks.length) + PahadiTracks.length) % PahadiTracks.length;
+      const t = PahadiTracks[currentIdx];
+      playerTitle.textContent = t.title;
+      playerArtist.textContent = t.artist;
+      playerArt.src = t.art;
+      renderSongsList();
+      if (ytPlayer && ytPlayer.loadVideoById) {
+        try { ytPlayer.loadVideoById(t.videoId); } catch (err) { console.warn(err); }
+      }
+      setPlayingUI(true);
+      startProgress();
+    }
+
+    function nextTrack() { selectTrack(currentIdx + 1); }
+    function prevTrack() { selectTrack(currentIdx - 1); }
+
+    function togglePlay() {
+      if (!ytPlayer) return;
+      try {
+        const state = ytPlayer.getPlayerState();
+        if (state === YT.PlayerState.PLAYING) {
+          ytPlayer.pauseVideo();
+        } else if (state === YT.PlayerState.PAUSED || state === YT.PlayerState.CUED) {
+          ytPlayer.playVideo();
+        } else {
+          // UNSTARTED / ENDED — load and play current track
+          ytPlayer.loadVideoById(PahadiTracks[currentIdx].videoId);
+          setPlayingUI(true);
+          startProgress();
+        }
+      } catch (e) { console.warn('togglePlay error', e); }
+    }
+
+    btnPlay.addEventListener('click', togglePlay);
+    btnNext.addEventListener('click', nextTrack);
+    btnPrev.addEventListener('click', prevTrack);
+
+    // ── Modals ────────────────────────────────────────────────────────────────
+    btnPlaylistUrl.addEventListener('click', () => modalPlaylistUrl.classList.add('active'));
+    closePlaylistUrl.addEventListener('click', () => modalPlaylistUrl.classList.remove('active'));
+    modalPlaylistUrl.addEventListener('click', e => { if (e.target === modalPlaylistUrl) modalPlaylistUrl.classList.remove('active'); });
+
+    btnSongs.addEventListener('click', () => { renderSongsList(); modalSongs.classList.add('active'); });
+    closeSongs.addEventListener('click', () => modalSongs.classList.remove('active'));
+    modalSongs.addEventListener('click', e => { if (e.target === modalSongs) modalSongs.classList.remove('active'); });
+
+    btnLoadPlaylist.addEventListener('click', () => {
+      const url = playlistUrlInput.value.trim();
+      let listId = null;
+      try { listId = new URL(url).searchParams.get('list'); }
+      catch (e) { const m = url.match(/list=([a-zA-Z0-9_-]+)/); if (m) listId = m[1]; }
+      showToast(listId ? '⚠️ Custom playlist loading requires a YouTube API key. Using your default Garhwali playlist.' : '⚠️ Could not parse playlist ID.');
+      modalPlaylistUrl.classList.remove('active');
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    document.getElementById('btn-songs').textContent = PahadiTracks.length + ' Pahadi Songs';
+    renderSongsList();
+  </script>
+
+</body>
+
+</html>
